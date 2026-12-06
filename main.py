@@ -13,7 +13,7 @@ import os
 import shutil
 import sys
 
-EXPECTED_SHA256 = "60b61ca462cce6912b7735e3845ad56cce5b0bd7cd8feed59d0d7355eddea435"
+EXPECTED_SHA256 = "189099b15b7c43f4a55799b07abc2bf41db5345f135cafda20d5a38b3024c3bd"
 
 
 def main():

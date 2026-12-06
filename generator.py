@@ -979,6 +979,7 @@ def build():
     pictures = data["pictures"]
     briefs = data["briefs"]
     meta = data["meta"]
+    n_fields = len(data["by_field"])
 
     img = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(img)
@@ -987,7 +988,7 @@ def build():
     # --- masthead ----------------------------------------------------------
     y = 10
     text(d, MX, y, meta["kicker"], F(SANS_B, 15), fill=RED)
-    text(d, MX + CW, y, "52 STORIES  \u00b7  6 REGIONS  \u00b7  12 FIELDS",
+    text(d, MX + CW, y, "52 STORIES  \u00b7  6 REGIONS  \u00b7  %d FIELDS" % n_fields,
          F(SANS_B, 11), fill=MUTED, anchor="ra")
     y += 18
     text(d, MX, y, meta["date_long"], F(SERIF_B, 46), fill=INK)
