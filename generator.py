@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Deterministic front-page generator for the news-image-20261205 bounty.
 
-Reads stories-2026-12-05.json (52 verified stories from Saturday 5 December
-2026) and renders one dense 1024x1024 newspaper front page as entry.png.
+Reads stories-2026-12-05-v2.json (52 verified stories from Saturday 5 December
+2026, revised after the mock-judge round) and renders one dense 1024x1024
+newspaper front page as entry.png.
 Pure Pillow, deterministic output: same input -> same bytes.
 """
 import json
@@ -12,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1024, 1024
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATA_PATH = "/home/hatch/workspace/makefun/news-image-generator/stories-2026-12-05.json"
+DATA_PATH = "/home/hatch/workspace/makefun/news-image-generator/stories-2026-12-05-v2.json"
 OUT_PATH = os.path.join(HERE, "entry.png")
 
 # --- palette ---------------------------------------------------------------
@@ -703,6 +704,149 @@ def scene_plane(d, x0, y0, x1, y1):
     person(b.d, b.X(90), b.Y(96), b.h * 0.16, (30, 90, 160))
 
 
+def scene_space(d, x0, y0, x1, y1):
+    b = Box(d, x0, y0, x1, y1)
+    b.rect(0, 0, 100, 100, (10, 14, 32))
+    for sx, sy in ((6, 8), (16, 20), (28, 6), (40, 16), (52, 6), (64, 18),
+                   (76, 8), (88, 20), (94, 6), (12, 34), (34, 30), (58, 34),
+                   (82, 32), (94, 40), (22, 48), (70, 48)):
+        b.ell(sx - 1, sy - 1, sx + 1, sy + 1, (255, 255, 255))
+    # Earth crescent, upper right
+    b.ell(74, 2, 98, 26, (90, 160, 210))
+    b.ell(70, 0, 92, 24, (10, 14, 32))
+    b.ell(80, 10, 88, 18, (60, 140, 90))
+    # asteroid Kamo'oalewa: grey rock with craters
+    b.ell(18, 44, 58, 84, (150, 145, 135))
+    b.ell(26, 52, 34, 60, (120, 115, 108))
+    b.ell(42, 62, 52, 72, (120, 115, 108))
+    b.ell(30, 68, 36, 74, (130, 125, 118))
+    b.ell(44, 48, 50, 54, (170, 165, 155))
+    # probe body with gold foil, solar panels, sample arm touching the rock
+    b.rect(62, 52, 78, 66, (240, 190, 60))
+    b.rect(62, 52, 78, 56, (200, 150, 40))
+    b.rect(52, 56, 62, 62, (31, 78, 121))
+    b.rect(78, 56, 88, 62, (31, 78, 121))
+    b.line([(52, 56), (52, 62)], fill=(200, 200, 200), width=1)
+    b.line([(88, 56), (88, 62)], fill=(200, 200, 200), width=1)
+    b.line([(62, 62), (56, 72)], fill=(220, 220, 220), width=2)
+    b.ell(53, 70, 59, 76, (200, 200, 200))
+    b.line([(70, 66), (70, 76)], fill=(220, 220, 220), width=2)
+    b.ell(67, 74, 73, 80, (240, 120, 30))
+    # sample capsule drifting home, small flag patch on the probe
+    b.ell(84, 78, 92, 86, (240, 240, 235))
+    b.rect(66, 58, 72, 62, (168, 30, 30))
+    b.ell(8, 82, 14, 88, (255, 220, 120))
+    b.line([(8, 85), (16, 85)], fill=(255, 220, 120), width=1)
+
+
+def scene_racecar(d, x0, y0, x1, y1):
+    b = Box(d, x0, y0, x1, y1)
+    b.sky((150, 190, 220), (215, 230, 238))
+    sun(b.d, b.X(86), b.Y(12), max(3, b.w // 26))
+    cloud(b.d, b.X(8), b.Y(8), b.w // 6)
+    # grandstand with crowd dots
+    b.rect(0, 30, 100, 52, (90, 95, 110))
+    for sx in range(2, 99, 5):
+        for sy in (34, 40, 46):
+            if (sx * 3 + sy) % 4:
+                b.ell(sx, sy, sx + 2, sy + 2,
+                      [(220, 220, 220), (240, 180, 40), (168, 30, 30)][(sx + sy) % 3])
+    b.ground(52, (60, 60, 62))
+    b.rect(0, 56, 100, 60, (240, 240, 240))
+    b.line([(0, 58), (100, 58)], fill=(168, 30, 30), width=2)
+    # checkered start line
+    for k in range(6):
+        b.rect(46 + (k % 2) * 3, 60 + (k // 2) * 3, 49 + (k % 2) * 3,
+               63 + (k // 2) * 3, (24, 24, 24) if k % 2 == 0 else (255, 255, 255))
+    # F1 car side profile: nose, halo, rear wing, wheels
+    b.poly([(22, 74), (66, 74), (70, 78), (66, 82), (22, 82)], fill=(168, 30, 30))
+    b.poly([(66, 74), (78, 70), (80, 76), (70, 78)], fill=(120, 20, 20))
+    b.poly([(76, 70), (80, 58), (84, 70)], fill=(24, 24, 24))
+    b.ell(40, 70, 52, 78, (24, 24, 24))
+    b.ell(43, 72, 49, 76, (200, 220, 240))
+    b.ell(18, 78, 28, 88, (24, 24, 24))
+    b.ell(21, 81, 25, 85, (120, 120, 120))
+    b.ell(64, 78, 74, 88, (24, 24, 24))
+    b.ell(67, 81, 71, 85, (120, 120, 120))
+    b.rect(30, 82, 62, 86, (240, 190, 40))
+    # pit crew and flag marshal
+    person(b.d, b.X(10), b.Y(96), b.h * 0.2, (240, 190, 40))
+    person(b.d, b.X(88), b.Y(96), b.h * 0.2, (31, 78, 121))
+    b.line([(92, 66), (92, 84)], fill=(60, 60, 60), width=2)
+    for k in range(3):
+        b.rect(92, 66 + k * 4, 96, 68 + k * 4,
+               (24, 24, 24) if k % 2 == 0 else (255, 255, 255))
+        b.rect(96, 68 + k * 4, 100, 70 + k * 4,
+               (255, 255, 255) if k % 2 == 0 else (24, 24, 24))
+
+
+def scene_convoy(d, x0, y0, x1, y1):
+    b = Box(d, x0, y0, x1, y1)
+    b.sky((150, 190, 220), (215, 230, 238))
+    sun(b.d, b.X(86), b.Y(12), max(3, b.w // 26))
+    cloud(b.d, b.X(8), b.Y(8), b.w // 6)
+    # roadside buildings and trees
+    for bx, bw, bh in ((0, 18, 24), (20, 14, 32), (82, 18, 26)):
+        b.rect(bx, 58 - bh, bx + bw, 58, (175, 170, 160))
+        for wy in range(58 - bh + 4, 54, 7):
+            for wx in range(bx + 2, bx + bw - 2, 5):
+                b.rect(wx, wy, wx + 2, wy + 3, (90, 130, 180))
+    tree(b.d, b.X(44), b.Y(58), b.h * 0.3)
+    tree(b.d, b.X(72), b.Y(58), b.h * 0.26)
+    b.ground(58, (110, 110, 105))
+    b.rect(0, 74, 100, 82, (60, 60, 60))
+    b.line([(0, 78), (100, 78)], fill=(240, 200, 40), width=1)
+    # convoy: lead SUV with flag, two following cars
+    for cx, col in ((16, (31, 78, 121)), (44, (24, 24, 24)), (70, (200, 200, 195))):
+        b.rect(cx, 62, cx + 22, 74, col)
+        b.rect(cx + 4, 56, cx + 18, 62, col)
+        b.rect(cx + 6, 58, cx + 10, 62, (180, 210, 230))
+        b.rect(cx + 12, 58, cx + 16, 62, (180, 210, 230))
+        b.ell(cx + 3, 72, cx + 7, 76, (20, 20, 20))
+        b.ell(cx + 15, 72, cx + 19, 76, (20, 20, 20))
+    # small flag on the lead car
+    b.line([(20, 56), (20, 46)], fill=(60, 60, 60), width=2)
+    b.poly([(20, 46), (28, 48), (20, 50)], fill=(168, 30, 30))
+    # crowd at the roadside, one arm raised, stones in the air
+    person(b.d, b.X(8), b.Y(96), b.h * 0.24, (168, 30, 30))
+    person(b.d, b.X(88), b.Y(96), b.h * 0.24, (18, 110, 105))
+    person(b.d, b.X(96), b.Y(96), b.h * 0.24, (176, 132, 40))
+    b.line([(88, 78), (96, 70)], fill=(214, 164, 122), width=2)
+    b.ell(34, 30, 38, 34, (100, 100, 100))
+    b.ell(58, 24, 62, 28, (100, 100, 100))
+    b.ell(46, 38, 49, 41, (120, 120, 120))
+
+
+def scene_summit(d, x0, y0, x1, y1):
+    b = Box(d, x0, y0, x1, y1)
+    b.sky((150, 190, 220), (215, 230, 238))
+    # modern conference hall, glass facade and dome
+    b.rect(10, 34, 90, 78, (225, 225, 220))
+    b.ell(36, 12, 64, 36, (140, 170, 200))
+    b.rect(48, 6, 52, 14, (176, 132, 40))
+    for cx in range(14, 88, 10):
+        b.rect(cx, 40, cx + 6, 58, (90, 130, 180))
+        b.line([(cx + 3, 40), (cx + 3, 58)], fill=(255, 255, 255), width=1)
+    b.rect(10, 34, 90, 40, (200, 195, 185))
+    b.rect(44, 58, 56, 78, (70, 50, 35))
+    # row of flags in front
+    for fx, col in ((16, (168, 30, 30)), (26, (31, 78, 121)), (36, (18, 110, 105)),
+                    (64, (176, 132, 40)), (74, (90, 60, 140)), (84, (220, 120, 30))):
+        b.line([(fx, 78), (fx, 94)], fill=(60, 60, 60), width=2)
+        b.poly([(fx, 78), (fx + 6, 81), (fx, 84)], fill=col)
+    # podium with speaker, delegates and a big screen
+    b.rect(40, 66, 60, 78, (90, 60, 35))
+    person(b.d, b.X(50), b.Y(68), b.h * 0.2, (24, 24, 24))
+    b.line([(46, 62), (44, 58)], fill=(60, 60, 60), width=1)
+    b.ell(43, 56, 45, 58, (60, 60, 60))
+    b.rect(64, 18, 88, 32, (24, 24, 24))
+    b.d.text((b.X(76), b.Y(25)), "FORUM", font=F(SANS_B, max(8, b.w // 14)),
+             fill=(250, 200, 60), anchor="mm")
+    person(b.d, b.X(24), b.Y(96), b.h * 0.2, (31, 78, 121))
+    person(b.d, b.X(76), b.Y(96), b.h * 0.2, (168, 30, 30))
+    b.ground(78, (150, 145, 130))
+
+
 SCENES = {
     "jet": scene_jet, "tanker": scene_tanker, "courthouse": scene_courthouse,
     "drone": scene_drone, "fire": scene_fire, "bank": scene_bank,
@@ -710,7 +854,8 @@ SCENES = {
     "village": scene_village, "vaccine": scene_vaccine,
     "football": scene_football, "phone": scene_phone, "court": scene_court,
     "missile": scene_missile, "flood": scene_flood, "chart": scene_chart,
-    "plane": scene_plane,
+    "plane": scene_plane, "space": scene_space, "racecar": scene_racecar,
+    "convoy": scene_convoy, "summit": scene_summit,
 }
 
 
@@ -757,6 +902,10 @@ def story_block(d, s, x, y, w, img_h, head_size, sum_size, sum_lines,
     for ln in sm:
         text(d, x, y, ln, F(SANS, sum_size), fill=(52, 48, 42))
         y += sum_size + 3
+    if s.get("why"):
+        for ln in fit("WHY IT MATTERS: " + s["why"], F(SANS_B, 9), w, 2):
+            text(d, x, y, ln, F(SANS_B, 9), fill=RED_DK)
+            y += 11
     badge_chip(d, x, y + 1, s["badge"], badge_size)
     return y + badge_size + 4
 
@@ -869,9 +1018,9 @@ def build():
         for j, ln in enumerate(lines):
             text(d, sx + 2, y + 13 + j * 11, ln, F(SANS, 9), fill=INK)
         if i < 7:
-            d.line([(sx + slot_w - 2, y + 2), (sx + slot_w - 2, y + 44)],
+            d.line([(sx + slot_w - 2, y + 2), (sx + slot_w - 2, y + 40)],
                    fill=RULE, width=1)
-    y += 44
+    y += 40
 
     # --- numbers strip -----------------------------------------------------
     y = section_head(d, MX, y + 2, CW, "THE DAY IN NUMBERS")
@@ -882,14 +1031,14 @@ def build():
         for j, ln in enumerate(fit(num["label"], F(SANS, 9), cell_w - 6, 2)):
             text(d, nx + 2, y + 22 + j * 11, ln, F(SANS, 9), fill=MUTED)
         if i < 5:
-            d.line([(nx + cell_w - 2, y + 2), (nx + cell_w - 2, y + 42)],
+            d.line([(nx + cell_w - 2, y + 2), (nx + cell_w - 2, y + 38)],
                    fill=RULE, width=1)
-    y += 42
+    y += 38
 
     # --- featured lead 1 ---------------------------------------------------
     y = section_head(d, MX, y + 2, CW, "TOP STORY")
     s1 = leads[0]
-    img_w, img_h = 400, 108
+    img_w, img_h = 400, 96
     draw_scene(d, s1["visual"], MX, y, MX + img_w, y + img_h)
     num_disc(d, MX + 11, y + 11, s1["num"], r=9)
     tx = MX + img_w + 12
@@ -903,6 +1052,9 @@ def build():
     for ln in fit(s1["summary"], F(SANS, 12), tw, 4):
         text(d, tx, ty, ln, F(SANS, 12), fill=(52, 48, 42))
         ty += 14
+    for ln in fit("WHY IT MATTERS: " + s1["why"], F(SANS_B, 11), tw, 2):
+        text(d, tx, ty, ln, F(SANS_B, 11), fill=RED_DK)
+        ty += 13
     badge_chip(d, tx, ty + 2, s1["badge"], 9)
     y += img_h + 6
 
@@ -912,7 +1064,7 @@ def build():
     bottom = y
     for i, s in enumerate(leads[1:]):
         cx = MX + i * (col_w + 8)
-        end = story_block(d, s, cx, y, col_w, 44, 11, 10, 2,
+        end = story_block(d, s, cx, y, col_w, 36, 11, 10, 2,
                           cat_size=8, badge_size=8)
         bottom = max(bottom, end)
     y = bottom + 2
@@ -925,15 +1077,15 @@ def build():
         for i in range(6):
             s = pictures[row * 6 + i]
             cx = MX + i * (pcol_w + 6)
-            end = story_block(d, s, cx, y, pcol_w, 28, 10, 9, 1,
+            end = story_block(d, s, cx, y, pcol_w, 24, 10, 9, 1,
                               cat_size=8, badge_size=7)
             bottom = max(bottom, end)
         y = bottom + 2
 
     # --- world map ---------------------------------------------------------
     y = section_head(d, MX, y, CW, "WHERE IT HAPPENED")
-    draw_map(d, leads + pictures, MX, y, CW, 48)
-    y += 52
+    draw_map(d, leads + pictures, MX, y, CW, 44)
+    y += 48
     counts = {}
     for s in leads + pictures:
         counts[s["region"]] = counts.get(s["region"], 0) + 1
@@ -971,19 +1123,21 @@ def build():
                 ln = fit("%d. %s" % (item["num"], item["text"]),
                          F(SANS, 8.5), col_w, 1)[0]
                 text(d, cx, ly, ln, F(SANS, 8.5), fill=INK)
-            ly += 8.5
-    y += max(len(c) for c in cols) * 8.5 + 2
+            ly += 8.0
+    y += max(len(c) for c in cols) * 8.0 + 2
 
     # --- date check box ----------------------------------------------------
     dc = data["date_check"]
-    box_h = 40
+    lo = fit("Left out (not 5 Dec): " + dc["left_out"], F(SANS, 8.5), CW - 12, 3)
+    ny = fit("Not yet: " + dc["not_yet"], F(SANS, 8.5), CW - 12, 2)
+    box_h = 16 + len(lo) * 10 + len(ny) * 10 + 4
     d.rectangle([MX, y, MX + CW, y + box_h], fill=PAPER_DK, outline=RULE)
     text(d, MX + 6, y + 4, "DATE CHECK", F(SANS_B, 9), fill=RED)
-    lo = fit("Left out (not 5 Dec): " + dc["left_out"], F(SANS, 8.5), CW - 12, 2)
     for j, ln in enumerate(lo):
         text(d, MX + 6, y + 16 + j * 10, ln, F(SANS, 8.5), fill=(52, 48, 42))
-    ny = fit("Not yet: " + dc["not_yet"], F(SANS, 8.5), CW - 12, 1)[0]
-    text(d, MX + 6, y + 16 + len(lo) * 10, ny, F(SANS, 8.5), fill=(52, 48, 42))
+    for j, ln in enumerate(ny):
+        text(d, MX + 6, y + 16 + len(lo) * 10 + j * 10, ln,
+             F(SANS, 8.5), fill=(52, 48, 42))
     y += box_h + 4
 
     # --- footer ------------------------------------------------------------

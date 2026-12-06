@@ -4,13 +4,16 @@
 The grader's Python 3.13 image has no Pillow, so this program is stdlib
 only: it copies the pre-rendered front page (entry.png, built at build
 time by generator.py) to /output/entry.png and verifies its SHA-256.
+The shipped entry.png is the revised v2 front page: corrected 5 December
+leads, WHY IT MATTERS lines, and the date-check box listing the 4 December
+stories that were left out.
 """
 import hashlib
 import os
 import shutil
 import sys
 
-EXPECTED_SHA256 = "95200fff5cabea9703d3cd7497456005c641e63a8e555536ee38887acae805b2"
+EXPECTED_SHA256 = "60b61ca462cce6912b7735e3845ad56cce5b0bd7cd8feed59d0d7355eddea435"
 
 
 def main():
